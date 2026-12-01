@@ -27,11 +27,34 @@ jobs:
       security-events: write # upload SARIF
       actions: read # upload-sarif reads workflow-run info
     steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      - uses: actions/checkout@v7.0.0
         with:
           persist-credentials: false
 
       - name: Run zizmor
-        uses: zizmorcore/zizmor-action@6599ee8b7a49aef6a770f63d261d214911a7ce02 # v0.6.0
+        uses: zizmorcore/zizmor-action@v0.6.0
         with:
           advanced-security: true # public repo: SARIF upload is free
+
+  lockfile:
+    name: Verify actions.lock
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read # clone the repo; gh actions-lock resolves public action refs
+    env:
+      # renovate: datasource=github-releases depName=github/gh-actions-lock
+      GH_ACTIONS_LOCK_VERSION: v0.5.1
+    steps:
+      - uses: actions/checkout@v7.0.0
+        with:
+          persist-credentials: false
+
+      # Fails if a workflow's uses: and .github/workflows/actions.lock disagree
+      # (e.g. a Renovate bump that didn't regenerate the lockfile) — fix by
+      # running `gh actions-lock` on the branch (docs/architecture.md D7).
+      - name: gh actions-lock --verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh extension install github/gh-actions-lock --pin "$GH_ACTIONS_LOCK_VERSION"
+          gh actions-lock --verify --no-interactive
