@@ -31,12 +31,12 @@ jobs:
     permissions:
       contents: read # clone the repo
     steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      - uses: actions/checkout@v7.0.0
         with:
           persist-credentials: false
       # uv installs the locked toolchain (ansible-core + ansible-lint) and the
       # pinned Python (.python-version) — reproducible, no loose `pip install`.
-      - uses: astral-sh/setup-uv@11f9893b081a58869d3b5fccaea48c9e9e46f990 # v8.3.2
+      - uses: astral-sh/setup-uv@v8.3.2
         with:
           enable-cache: true
       - name: Install Python toolchain
@@ -61,12 +61,12 @@ jobs:
     permissions:
       contents: read # clone the repo
     steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      - uses: actions/checkout@v7.0.0
         with:
           persist-credentials: false
 
       - name: Fetch secrets from Infisical
-        uses: Infisical/secrets-action@77ab1f4ccd183a543cb5b42435fbd181189f4995 # v1.0.16
+        uses: Infisical/secrets-action@v1.0.16
         with:
           method: universal
           client-id: ${{ secrets.INFISICAL_CLIENT_ID }}
@@ -81,7 +81,7 @@ jobs:
       # tailnet as an ephemeral node tagged tag:ci and connects over
       # Tailscale SSH (authorized by the tailnet ACL "ssh" section).
       - name: Join tailnet
-        uses: tailscale/github-action@780049a30b6ff5c378a9e7b389d15ece7a204888 # v4.1.3
+        uses: tailscale/github-action@v4.1.3
         with:
           oauth-client-id: ${{ env.TS_OAUTH_CLIENT_ID }}
           oauth-secret: ${{ env.TS_OAUTH_SECRET }}
@@ -115,7 +115,7 @@ jobs:
           echo "::error::'$SERVER_NAME' is not online on the tailnet after 3 minutes. It is probably still locked: check the Mac unlock agent (~/.local/bin/menegroth-server-unlock --diagnose) and the Hetzner console (docs/troubleshooting.md)."
           exit 1
 
-      - uses: astral-sh/setup-uv@11f9893b081a58869d3b5fccaea48c9e9e46f990 # v8.3.2
+      - uses: astral-sh/setup-uv@v8.3.2
         with:
           enable-cache: true
       - name: Install Python toolchain

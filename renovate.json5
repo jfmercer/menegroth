@@ -9,8 +9,8 @@
   minimumReleaseAge: "7 days",
   dependencyDashboard: true,
   labels: ["dependencies"],
-  // Keep GitHub Actions pinned to a full SHA with a `# vX.Y.Z` comment, exactly
-  // as the supply-chain policy (docs/architecture.md D7) requires.
+  // Pin digests where a manager supports it — except GitHub Actions, whose
+  // SHAs live only in .github/workflows/actions.lock (docs/architecture.md D7).
   pinDigests: true,
   // Nothing auto-merges: every bump is a PR a human reviews before it lands.
   enabledManagers: [
@@ -61,8 +61,13 @@
   ],
   packageRules: [
     {
+      // Workflows reference full semver tags; the commit SHAs live in
+      // .github/workflows/actions.lock. Renovate bumps the tag only — run
+      // `gh actions-lock` on the PR branch to refresh the lockfile (the
+      // "Verify actions.lock" check fails until you do).
       matchManagers: ["github-actions"],
       groupName: "github actions",
+      pinDigests: false,
     },
     {
       matchManagers: ["pre-commit"],

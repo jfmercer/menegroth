@@ -1,0 +1,11 @@
+# zizmor configuration (discovered automatically by the pre-commit hook and
+# by zizmor.yml's zizmor-action run).
+rules:
+  unpinned-uses:
+    config:
+      policies:
+        # Workflows reference actions by full semver tag; the commit SHA each
+        # tag resolves to (and every transitive dependency) is pinned in
+        # .github/workflows/actions.lock, which the Actions runner enforces
+        # (docs/architecture.md D7). A ref is still required — no bare uses.
+        "*": ref-pin
